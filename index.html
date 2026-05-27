@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Картки: Теорія програмування (Лек 1–5)</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#1a1f35; --panel2:#232a47; --ink:#eef1ff;
+    --muted:#9aa3c7; --accent:#6c8cff; --accent2:#39d6a8; --line:#2c3457;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 70% -10%,#1c2747 0,transparent 60%),var(--bg);
+    color:var(--ink); min-height:100vh; padding:24px 16px 60px;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer;transition:.15s;user-select:none
+  }
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .spacer{flex:1}
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    padding:8px 14px;border-radius:10px;font-size:13px;cursor:pointer;transition:.15s
+  }
+  .btn:hover{border-color:var(--accent)}
+  .progress{font-size:13px;color:var(--muted);margin:0 4px}
+  .card{width:100%;margin:6px 0 16px;cursor:pointer}
+  .inner{width:100%}
+  .face{
+    width:100%;min-height:340px;border-radius:18px;
+    padding:30px 28px;display:flex;flex-direction:column;box-shadow:var(--shadow);border:1px solid var(--line);
+    animation:fade .25s ease
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .front{background:linear-gradient(160deg,#222a4a,#1a1f35)}
+  .back{background:linear-gradient(160deg,#16302a,#15233b)}
+  /* показуємо лише одну сторону */
+  .back{display:none}
+  .card.flipped .front{display:none}
+  .card.flipped .back{display:flex}
+  .tag{align-self:flex-start;font-size:11px;letter-spacing:.5px;text-transform:uppercase;
+    color:var(--accent2);border:1px solid var(--line);padding:3px 9px;border-radius:999px;margin-bottom:14px}
+  .q{font-size:21px;font-weight:600;line-height:1.4}
+  .a{font-size:16px;line-height:1.6;color:#e7ecff;overflow:auto}
+  .a code{background:#0c1024;padding:2px 6px;border-radius:6px;font-size:14px;color:#aee2ff}
+  .a b{color:var(--accent2)}
+  .hint{margin-top:auto;padding-top:14px;font-size:12px;color:var(--muted)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:8px}
+  .nav .btn{min-width:120px}
+  .known{color:var(--accent2)}
+  .empty{text-align:center;color:var(--muted);padding:60px 0}
+  kbd{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+  @media(max-width:560px){.q{font-size:18px}.face{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Картки · Теорія програмування</h1>
+  <div class="sub">Формальні мови, SIPL, семантика, коректність, поняття програмування (Лек 1–5). Клік по картці — перевернути.</div>
+
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="shuffle">🔀 Перемішати</button>
+    <button class="btn" id="reset">↺ Скинути «знаю»</button>
+    <div class="spacer"></div>
+    <span class="progress" id="progress"></span>
+  </div>
+
+  <div id="cardHost"></div>
+
+  <div class="nav">
+    <button class="btn" id="prev">◀ Назад</button>
+    <button class="btn" id="flip">⟳ Перевернути</button>
+    <button class="btn" id="next">Далі ▶</button>
+  </div>
+  <div class="nav" style="margin-top:10px">
+    <button class="btn known" id="mark">✓ Знаю цю</button>
+  </div>
+  <div class="sub" style="text-align:center;margin-top:14px">
+    Клавіші: <kbd>←</kbd> <kbd>→</kbd> гортати · <kbd>пробіл</kbd> перевернути · <kbd>K</kbd> «знаю»
+  </div>
+</div>
+
+<script>
+const CARDS = [
+  // ===== Лекція 1 =====
+  ["Лек 1","Що таке алфавіт Σ?","<b>Скінченна непорожня множина символів</b> (літер). Напр. бінарний алфавіт <code>Σ={0,1}</code>."],
+  ["Лек 1","Що таке ланцюг (слово) і порожній ланцюг?","Ланцюг — <b>скінченна послідовність символів</b> з алфавіту (напр. <code>01101</code>). Порожній ланцюг <code>ε</code> не містить символів."],
+  ["Лек 1","Конкатенація і степінь слова?","Конкатенація — склеювання: <code>w·u</code>. Степінь <code>wⁿ</code> = w повторене n разів, причому <code>w⁰ = ε</code>."],
+  ["Лек 1","Що таке Σ* і Σ⁺?","<code>Σ*</code> — множина <b>всіх</b> ланцюгів у алфавіті (вільна напівгрупа). <code>Σ⁺</code> — усі <b>непорожні</b> ланцюги."],
+  ["Лек 1","Що таке формальна мова L?","Будь-яка <b>підмножина</b> множини всіх слів: <code>L ⊆ Σ*</code>. Напр. <code>{aⁿbⁿcⁿ | n≥0}</code>."],
+  ["Лек 1","Множинні операції над мовами?","Об'єднання <code>∪</code>, перетин <code>∩</code>, різниця <code>\\</code>, доповнення <code>Σ*\\L</code>."],
+  ["Лек 1","Конкатенація мов L1·L2?","<code>L1·L2 = {xy | x∈L1, y∈L2}</code> — усі пари слів, склеєні разом. Одиниця операції — <code>{ε}</code>."],
+  ["Лек 1","Що таке ітерація (зірочка Кліні) L*?","Об'єднання всіх степенів мови: <code>L* = ∪ₙ Lⁿ</code>. Напр. <code>{ab}* = {ε, ab, abab, …}</code>."],
+  ["Лек 1","Обернення (дзеркальний образ) Lᴿ?","Усі слова мови, записані у зворотному порядку. Якщо <code>w=abc</code>, то <code>wᴿ=cba</code>."],
+  ["Лек 1","Що таке породжуюча граматика?","Четвірка <code>G=(N,T,P,S)</code>: N — нетермінали, T — термінали, P — правила <code>α→β</code>, S — стартовий символ (аксіома)."],
+  ["Лек 1","Що таке N і T у граматиці?","<b>N</b> — нетермінальний (допоміжний) алфавіт, зазвичай великі літери. <b>T</b> — термінальний (основний) алфавіт, маленькі літери. <code>N∩T=∅</code>."],
+  ["Лек 1","Як визначається мова граматики L(G)?","<code>L(G) = {w | S ⇒* w, w∈T*}</code> — усі ланцюги з терміналів, що виводяться з аксіоми S."],
+  ["Лек 1","Граматика типу 0 — правила, мови, автомат?","Правила: <b>будь-які</b> <code>α→β</code>. Мови: рекурсивно зліченні. Автомат: <b>машина Тюрінга</b>."],
+  ["Лек 1","Граматика типу 1 — правила, мови, автомат?","Правила нескорочуючі: <code>|α|≤|β|</code>. Мови: контекстно-залежні. Автомат: <b>лінійно-обмежений</b>."],
+  ["Лек 1","Граматика типу 2 — правила, мови, автомат?","Правила: <code>A→β</code> (зліва один нетермінал). Мови: контекстно-вільні. Автомат: <b>магазинний (зі стеком)</b>."],
+  ["Лек 1","Граматика типу 3 — правила, мови, автомат?","Правила: <code>A→αB</code> або <code>A→α</code>. Мови: регулярні. Автомат: <b>скінченний</b>."],
+  ["Лек 1","Коли граматики еквівалентні?","Коли породжують ту саму мову: <code>G1≈G2 ⇔ L(G1)=L(G2)</code>."],
+
+  // ===== Лекція 2 =====
+  ["Лек 2","Що таке SIPL?","SImple Programming Language — спрощена мова: цілі числа, змінні, арифметика, умови; оператори :=, ;, if-then-else, while-do."],
+  ["Лек 2","Які два аспекти має програма?","<b>Синтаксис</b> — текст програми. <b>Семантика</b> — смисл (що вона робить)."],
+  ["Лек 2","Що таке БНФ?","Форми Бекуса-Наура — спосіб опису синтаксису: метазмінні у <code>&lt;кутових дужках&gt;</code>, альтернативи через <code>|</code>."],
+  ["Лек 2","Чому проста БНФ погана і як це лікують?","Вона <b>неоднозначна</b> (<code>X+Y*Z</code> має 2 дерева). Лікують <b>пріоритетами операцій</b> + лівоасоціативністю."],
+  ["Лек 2","6 синтаксичних категорій SIPL?","<b>Num</b> (числа), <b>Var</b> (змінні), <b>Aexp</b> (арифм. вирази), <b>Bexp</b> (умови), <b>Stm</b> (оператори), <b>Prog</b> (програми)."],
+  ["Лек 2","Як задаються синтаксичні категорії?","<b>Індуктивно</b>: база індукції (Num, Var, skip…) + крок індукції (правила побудови складніших виразів)."],
+  ["Лек 2","Що робить програма GCD?","Знаходить НСД двох чисел за алгоритмом Евкліда — наскрізний приклад усього курсу."],
+
+  // ===== Лекція 3 =====
+  ["Лек 3","Що таке семантика програми?","Смисл = <b>функція</b>, що перетворює вхідні дані у вихідні. Підхід — композиційна семантика."],
+  ["Лек 3","Що таке стан (State)?","<code>State = Var→Int</code> — таблиця «змінна → значення». Напр. <code>[M→8, N→16]</code>."],
+  ["Лек 3","Операція накладання станів ∇?","Зливає два стани; значення з <b>другого</b> стану мають пріоритет. <code>[M→8,N→16]∇[M→3]=[M→3,N→16]</code>."],
+  ["Лек 3","Іменування ⇒x та розіменування x⇒?","<code>⇒x(n)=[x→n]</code> (число → стан). <code>x⇒(st)=st(x)</code> (значення змінної x; часткова функція)."],
+  ["Лек 3","Класи функцій FA, FB, FS?","<b>FA</b>: State→Int (арифм.). <b>FB</b>: State→Bool (предикати). <b>FS</b>: State→State (трансформатори станів = оператори)."],
+  ["Лек 3","Що таке композиції?","Способи будувати програми з функцій: суперпозиція, присвоєння, послідовне виконання, IF, WH."],
+  ["Лек 3","Формула суперпозиції Sₙ?","<code>Sₙ(f, g1,…,gn)(st) = f(g1(st),…,gn(st))</code>."],
+  ["Лек 3","Формула присвоєння ASx?","<code>ASx(fa)(st) = st ∇ [x→fa(st)]</code> — змінній x присвоюється значення виразу."],
+  ["Лек 3","Формула послідовного виконання fs1•fs2?","<code>(fs1•fs2)(st) = fs2(fs1(st))</code> — спочатку fs1, потім fs2."],
+  ["Лек 3","Як працює умовний оператор IF?","<code>IF(fb,fs1,fs2)(st)</code> = fs1(st) якщо fb=true, інакше fs2(st)."],
+  ["Лек 3","Як задається цикл WH?","<b>Рекурентно</b>: повторює fs, поки fb=true. Кількість ітерацій = <code>NumItWH</code>; якщо не зупиняється — невизначена."],
+  ["Лек 3","Що таке семантичний терм?","Функціональний вираз із композицій, що задає смисл програми. Будується перетворенням <code>sem_P: Prog→TFS</code>."],
+  ["Лек 3","Позначення частковості функцій?","<code>fs(st)↓</code> — визначено, <code>fs(st)↑</code> — невизначено, <code>fs(st)↓=r</code> — визначено й дорівнює r."],
+  ["Лек 3","Що таке аплікація?","Застосування терму (функції) до вхідних даних і обчислення результату — формальний аналог <b>тестування</b> програм."],
+  ["Лек 3","Загальна схема формалізації мови?","Трійка <code>(Synt, Sem, interpretation)</code>: синтаксис, семантика й інтерпретація «текст→смисл» (денотація)."],
+
+  // ===== Лекція 4 =====
+  ["Лек 4","Лема 1 — про що?","Послідовне виконання <b>асоціативне</b>: <code>(f•g)•h = f•(g•h)</code>."],
+  ["Лек 4","Лема 2 — розгортка циклу?","<code>WH(fb,fs) = IF(fb, fs•WH(fb,fs), id)</code> — «якщо умова, виконай тіло і знову в цикл; інакше нічого (id)»."],
+  ["Лек 4","Що таке монотонність функції (MFS)?","Якщо до стану додати нову змінну, результат теж просто розшириться нею (для функцій FS)."],
+  ["Лек 4","Що таке еквітонність (EFA, EFB)?","Значення арифм. виразу / предиката <b>не змінюється</b> при розширенні стану новими змінними."],
+  ["Лек 4","Теорема 1 — про що?","Вирази й умови SIPL → <b>еквітонні</b> функції; оператори й програми → <b>монотонні</b>."],
+  ["Лек 4","Часткова коректність?","ЯКЩО програма завершилась → результат правильний: <code>∀st (termination ⇒ correctness)</code>."],
+  ["Лек 4","Повна (тотальна) коректність?","Завершується <b>І</b> результат правильний: <code>∀st (termination ∧ correctness)</code>."],
+  ["Лек 4","Теорема 2 (часткова коректність GCD)?","Якщо M,N>0 і програма завершилась → <code>M=N=gcd(m,n)</code>. Доказ — індукція за кількістю ітерацій + <code>gcd(m,n)=gcd(m,m−n)</code>."],
+  ["Лек 4","Теорема 3 (повна коректність GCD) — ідея доказу?","Сума M+N після кожного кроку строго спадає, але обмежена знизу 2 → не може спадати нескінченно → цикл зупиниться."],
+  ["Лек 4","Обмеження коректності GCD?","Працює лише для <b>додатних</b> M,N. Інакше — неправильний результат або зациклення."],
+
+  // ===== Лекція 5 =====
+  ["Лек 5","Чому «програму» важко визначити?","Словникові визначення йдуть <b>по колу</b> (тавтологія). Поняття надто широке → його розвивають від абстрактного до конкретного."],
+  ["Лек 5","3 принципи композиційно-номінативного підходу?","<b>Розвиток</b> (від абстрактного до конкретного), <b>композиційність</b> (програми = функції з функцій), <b>номінативність</b> (іменування)."],
+  ["Лек 5","Що таке тріада розвитку?","Схема з діалектичної логіки: <b>теза – антитеза – синтез</b>."],
+  ["Лек 5","Тріада цільового призначення програм?","<b>користувач – проблема – програма</b>. Відношення: актуальність, адекватність, прагматичність."],
+  ["Лек 5","Тріада прагматичності програм?","<b>користувач – програма – процес виконання</b>. Відношення: прагматика, обчислюваність, інтерфейс."],
+  ["Лек 5","Тріада основних понять програмування?","<b>проблема – програма – процес програмування</b>. Відношення: проблемна орієнтованість, генетичність, експлікативність."],
+  ["Лек 5","Що таке пентада основних понять?","5 понять: <b>користувач, проблема, програма, процес виконання, процес програмування</b>."],
+  ["Лек 5","4 визначення програмування (за наростанням)?","1) побудова програм; 2) …для розв'язання проблем; 3) …актуальних для користувача; 4) …шляхом їх виконання."],
+
+  // ===== Додані картки (за запитом) =====
+  ["Лек 3","Які композиції ви знаєте? (перелік)","П'ять: <b>суперпозиція</b> Sₙ, <b>присвоєння</b> ASx, <b>послідовне виконання</b> •, <b>умовний</b> IF (if), <b>цикл</b> WH (while)."],
+  ["Лек 3","Чому (якій сутності) відповідають умови / пропозиції мови?","Семантично <b>умови (Bexp, пропозиції)</b> відповідають <b>предикатам</b> — функціям класу <code>FB: State→Bool</code> (повертають true/false)."],
+  ["Лек 2","Унарна операція в SIPL (над одним операндом)?","<b>Заперечення ¬</b> (операція <code>neg</code>, тип <code>Bool→Bool</code>) — єдина унарна. Усі інші (+, −, *, ∧, ∨, порівняння) бінарні."],
+  ["Лек 1","Що таке ε (порожній ланцюг)?","Ланцюг, що <b>не містить жодного символу</b>. Є одиницею конкатенації: <code>w·ε = ε·w = w</code>."],
+  ["Лек 1","Слово, ланцюг, речення, рядок — що це?","Це <b>синоніми</b>: скінченна послідовність символів з алфавіту Σ."],
+  ["Лек 1","Типи граматик Хомського 0–3 (стисло)?","<b>0</b>: будь-які правила → машина Тюрінга. <b>1</b>: <code>|α|≤|β|</code> → контекстно-залежні. <b>2</b>: <code>A→β</code> → контекстно-вільні (стек). <b>3</b>: <code>A→αB</code>/<code>A→α</code> → регулярні (скінченний автомат)."],
+  ["Лек 2","Пріоритет операцій у SIPL (від вищого до нижчого)?","* → (+, −) → порівняння → ¬ → ∧ → ∨ → := → while → if → ;. Усі бінарні операції <b>лівоасоціативні</b>."],
+  ["Лек 4","Монотонність vs еквітонність — у чому різниця?","<b>Еквітонність</b> (вирази/предикати, EFA/EFB): при розширенні стану значення <b>не змінюється</b>. <b>Монотонність</b> (оператори/програми, MFS): результат просто <b>розширюється</b> новою змінною."],
+  ["Лек 4","Часткова vs повна коректність — у чому різниця?","<b>Часткова</b>: ЯКЩО програма завершилась → результат правильний. <b>Повна (тотальна)</b>: правильний результат + <b>гарантована завершуваність</b> на всіх вхідних даних."],
+  ["Лек 4","Для чого потрібна Лема 2?","Дає розгортку циклу <code>WH(fb,fs) = IF(fb, fs•WH(fb,fs), id)</code> — це <b>головний інструмент для доведення коректності програм із циклами</b> (через індукцію за кількістю ітерацій)."],
+  ["Лек 4","Математична індукція в доведенні (як у лаб.): база, гіпотеза, крок?","<b>База</b>: k=0 — цикл не виконується, m=n, отже M=N=gcd. <b>Гіпотеза</b>: твердження вірне для k−1 ітерацій. <b>Крок</b>: довести для k. Так доводять часткову коректність GCD (Теорема 2)."],
+  ["Лек 4","Що таке функція-варіант?","Величина, що <b>строго спадає й обмежена знизу</b> → доводить завершуваність циклу. Для GCD це сума <code>M+N</code>: спадає на кожному кроці, обмежена знизу числом 2 → цикл зупиниться (Теорема 3)."],
+  ["Лек 5","Усі тріади (теза – антитеза – синтез)?","1) суб'єкт – ціль – засіб. 2) користувач – проблема – програма. 3) користувач – програма – процес виконання. 4) проблема – програма – процес програмування."]
+];
+
+let lectures = [...new Set(CARDS.map(c=>c[0]))];
+let active = "Усі";
+let order = CARDS.map((_,i)=>i);
+let pos = 0;
+let known = new Set();
+
+const chips = document.getElementById('chips');
+function buildChips(){
+  chips.innerHTML='';
+  ["Усі",...lectures].forEach(l=>{
+    const el=document.createElement('div');
+    el.className='chip'+(l===active?' active':'');
+    el.textContent=l;
+    el.onclick=()=>{active=l;rebuild();};
+    chips.appendChild(el);
+  });
+}
+function filtered(){
+  return order.filter(i=> active==="Усі" || CARDS[i][0]===active );
+}
+function rebuild(){buildChips();pos=0;render();}
+
+const host=document.getElementById('cardHost');
+function render(){
+  const list=filtered();
+  if(list.length===0){host.innerHTML='<div class="empty">Немає карток</div>';document.getElementById('progress').textContent='';return;}
+  if(pos>=list.length)pos=0; if(pos<0)pos=list.length-1;
+  const idx=list[pos];
+  const [tag,q,a]=CARDS[idx];
+  const isKnown=known.has(idx);
+  host.innerHTML=`
+    <div class="card" id="card">
+      <div class="inner">
+        <div class="face front">
+          <span class="tag">${tag}${isKnown?' · ✓ знаю':''}</span>
+          <div class="q">${q}</div>
+          <div class="hint">Клік або «Перевернути», щоб побачити відповідь</div>
+        </div>
+        <div class="face back">
+          <span class="tag">${tag} · Відповідь</span>
+          <div class="a">${a}</div>
+          <div class="hint">Клік, щоб повернутись до питання</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('card').onclick=()=>document.getElementById('card').classList.toggle('flipped');
+  const total=list.length, kn=list.filter(i=>known.has(i)).length;
+  document.getElementById('progress').textContent=`Картка ${pos+1} / ${total}  ·  знаю: ${kn}/${total}`;
+}
+function step(d){const c=document.getElementById('card');if(c)c.classList.remove('flipped');pos+=d;render();}
+function flip(){const c=document.getElementById('card');if(c)c.classList.toggle('flipped');}
+function mark(){const list=filtered();if(!list.length)return;const idx=list[pos];if(known.has(idx))known.delete(idx);else known.add(idx);render();}
+
+document.getElementById('next').onclick=()=>step(1);
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('flip').onclick=flip;
+document.getElementById('mark').onclick=mark;
+document.getElementById('shuffle').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}pos=0;render();};
+document.getElementById('reset').onclick=()=>{known.clear();render();};
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')step(1);
+  else if(e.key==='ArrowLeft')step(-1);
+  else if(e.key===' '){e.preventDefault();flip();}
+  else if(e.key.toLowerCase()==='k')mark();
+});
+
+buildChips();render();
+</script>
+</body>
+</html>
